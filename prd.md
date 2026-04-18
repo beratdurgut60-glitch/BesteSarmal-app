@@ -128,5 +128,5 @@ Aşağıdaki hikayeler, BPO'nun MVP isterlerinin tam teknik karşılıklarıdır
   - *Başarılı:* `{ "success": true, "data": { ... } }`
   - *Hata:* `{ "success": false, "error": { "code": "ERR_CODE", "message": "Kullanıcı dostu mesaj" } }`
 3. **App Store Gereksinimleri (Kritik):** Apple App Store İnceleme yönergeleri gereği, eğer uygulamada kullanıcı üretimi içerik (UGC - User Generated Content) varsa; "Kullanıcıyı Engelle" (Block User) ve "İçeriği Şikayet Et" (Report Content) zorunludur. MVP'de Şikayet Et mevcuttur. "Kullanıcıyı Engelle" özelliği ise uygulamanın reddedilmemesi için Swift tarafında lokal olarak (o kullanıcının ID'sini cihazda blok listesine alıp Feed'de filtreleyerek) geçici bir çözümle MVP'ye dahil edilmelidir.
-4. 
+
 
