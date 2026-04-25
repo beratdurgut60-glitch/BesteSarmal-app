@@ -1,0 +1,68 @@
+Selam Berat. Projenin tüm teknik, operasyonel ve vizyoner katmanlarını birleştirdiğimiz, geliştirme sürecinde hem sana hem de potansiyel yazılım ekibine rehberlik edecek nihai Ürün Gereksinim Belgesi (PRD) aşağıdadır. 
+
+Bestesarmal ekosisteminin ruhunu dijital bir ürüne dönüştürecek bu dokümanı doğrudan alıp kullanabilirsin.
+
+---
+
+# ÜRÜN GEREKSİNİM BELGESİ (PRD) - v1.0 Nihai Sürüm
+**Proje Tipi:** Taraftar Etkileşim ve Video Paylaşım Platformu  
+**Platformlar:** Web (PWA - Mobile First Responsive)  
+
+## 1. Ürün Vizyonu ve Hedef
+Bu platform, tribün kültürünü, besteleri ve maç günü coşkusunu dijitale taşıyan niş bir video sosyal ağdır. Standart video platformlarının aksine, taraftar jargonuna uygun etkileşimler ("Omuz Atma"), maç günlerine özel arayüzler ("MatchDay") ve donanım destekli anlık ölçümler ("Desibel Metre") sunarak stadyum atmosferini kullanıcıların cebine getirmeyi hedefler.
+
+## 2. Teknoloji Yığını (Tech Stack)
+* **Frontend:** React.js (PWA altyapısı ile Mobile-First Responsive Design)
+* **Backend:** FastAPI (Python - Asenkron mimari ile yüksek trafik yönetimi)
+* **Veritabanı:** PostgreSQL (İlişkisel veri modellemesi)
+* **Kimlik Doğrulama:** JWT (JSON Web Token) ve Google OAuth 2.0
+* **Medya Depolama:** AWS S3 veya Cloudflare R2 (Videoların doğrudan buluta yüklenmesi)
+
+## 3. Kullanıcı Hikayeleri (User Stories)
+* **İçerik Tüketicisi:** Platformdaki dikey videoları kaydırarak izlemek ve beğendiğim videolara "omuz atmak" istiyorum.
+* **İçerik Üreticisi (Standart):** Platforma kayıt olup, aylık/haftalık video yükleme kotam dahilinde tribün videolarımı paylaşmak istiyorum.
+* **İçerik Üreticisi (VIP):** Aylık abonelik satın alarak hiçbir yükleme kısıtlamasına takılmadan sınırsız video paylaşmak istiyorum.
+* **Taraftar:** Maç günlerinde uygulamanın "MatchDay" moduna geçmesini ve o güne özel bir deneyim (renkler, özel akış) yaşamak istiyorum.
+* **Kullanıcı:** Desibel metre sekmesini açıp, bulunduğum ortamın (stadyum/kafe) ses seviyesini anlık olarak ölçebilmek istiyorum.
+
+## 4. Temel Özellikler (MVP Kapsamı)
+
+### 4.1. Kimlik Doğrulama ve Kullanıcı Yönetimi (Auth)
+* **Giriş/Kayıt Seçenekleri:** * E-posta ve Şifre kombinasyonu.
+    * Google hesabı ile tek tıkla kayıt/giriş (OAuth 2.0).
+* **Yetkilendirme:** FastAPI tarafında JWT kullanılarak session (oturum) yönetimi sağlanacaktır.
+* **Kullanıcı Rolleri:** `Standard` (Kotalı) ve `VIP` (Sınırsız).
+
+### 4.2. Video Feed ve "Omuz Atma" Etkileşimi
+* **Dikey Akış:** Kullanıcıların videoları tam ekran, dikey formatta tüketebileceği React tabanlı sonsuz kaydırma (infinite scroll) arayüzü.
+* **Omuz Atma (Bump):** Beğeni butonu yerine platformun ruhuna uygun "Omuz At" etkileşimi. Tıklandığında küçük bir sarsılma/omuz atma animasyonu tetiklenir ve videonun puanı artar.
+
+### 4.3. Freemium Model ve Kota Yönetimi
+* **Kota Mantığı:** Standart kullanıcılar için haftalık veya aylık video yükleme limiti (örn. haftada 3 video). Bu limit veritabanında takip edilir.
+* **VIP Abonelik:** Limitleri kaldıran, premium rozet sağlayan ücretli abonelik modeli. (Ödeme altyapısı entegrasyonu MVP sonrası eklenebilir, MVP'de rol yönetimi backend'de hazır olacaktır).
+
+### 4.4. Desibel Metre Sekmesi
+* **Mikrofon Erişimi:** Web Audio API (HTTPS zorunlu) kullanılarak kullanıcının cihaz mikrofonundan anlık veri çekilir.
+* **Görselleştirme:** Sekme açıldığında ortam sesini dB (desibel) cinsinden ölçen ve ibre/grafik ile gösteren bağımsız bir UI bileşeni.
+
+### 4.5. MatchDay (Maç Günü) Dinamik Arayüzü
+* **Durum Kontrolü:** Uygulama açılışında backend'den `is_matchday` durumu sorgulanır.
+* **UI Değişimi:** Eğer aktifse, frontend özel bir CSS teması yükler (örn. derbiye özel renkler) ve sadece o güne özel yüklenen içerikleri öne çıkaran farklı bir akış sunar.
+
+## 5. Veritabanı Modeli (PostgreSQL Şeması Önerisi)
+* **`Users` Tablosu:** `id`, `email`, `password_hash`, `username` (tribün lakabı), `is_vip` (boolean), `upload_quota`, `created_at`.
+* **`Videos` Tablosu:** `id`, `user_id` (FK), `video_url` (S3 linki), `description`, `bump_count`, `is_matchday_content` (boolean), `created_at`.
+* **`Bumps` Tablosu:** `id`, `user_id` (FK), `video_id` (FK), `created_at`. (Kullanıcının aynı videoya birden fazla omuz atmasını engellemek için).
+* **`MatchDays` Tablosu:** `id`, `date`, `theme_config` (JSON formatında renk kodları), `is_active` (boolean).
+
+## 6. Admin ve Yönetim Paneli Kapsamı
+* **İçerik Moderasyonu:** Kullanıcıların yüklediği videoları izleme, onaylama, silme veya şikayet edilen videoları askıya alma arayüzü.
+* **Kullanıcı Yönetimi (CRM):** Bireysel bazda VIP statüsü atama/kaldırma, kotaları manuel sıfırlama ve kural ihlali yapan hesapları banlama.
+* **MatchDay Kontrol Odası:** Maç günü modunu tek tıkla aktif etme ve tema renklerini admin arayüzünden anlık olarak belirleme.
+* **Analitik Dashboard:** Günlük aktif kullanıcı, toplam yüklenen video, "omuz atma" istatistikleri ve aktif desibel ölçüm sayılarının takibi.
+
+## 7. Gelecek Vizyonu (100x Ölçeklendirme Fikirleri)
+* **Audio Fingerprinting (Beste Tanıma):** Yüklenen videodaki sesi AI ile analiz edip "Bu video X bestesini içeriyor" diyerek otomatik etiketleme.
+* **Canlı Desibel Isı Haritası (Heatmap):** Stadyumdaki kullanıcılardan gelen anlık desibel verilerini birleştirerek "Hangi tribün bloğu daha sesli?" haritası çıkarma.
+* **E-Ticaret Entegrasyonu (Store):** Kullanıcıların uygulama içinden marka logolu özel ürünleri (atkı, forma vb.) satın alabilmesi.
+* **Tribün Arşivi ve Nostalji:** Belirli tarihi maçların yıl dönümlerinde (örn. efsanevi geri dönüş maçları) o güne özel nostaljik MatchDay modlarının aktif edilmesi.
